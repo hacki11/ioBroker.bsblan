@@ -1,5 +1,7 @@
+const { once } = require("node:events");
+const http = require("node:http");
 const {expect} = require("chai");
-const { describe, it } = require("node:test");
+const { describe, it, before, after } = require("node:test");
 const BSB = require(__dirname + "/../lib/bsb");
 const bsbutils = require(__dirname + "/../lib/bsb_utils");
 
@@ -38,6 +40,52 @@ describe("BSB => getId", () => {
 
     it(`id of 100.0!1 is 100.0`, async () => {
         expect(bsb.getId("100.0!1")).to.be.equal("100.0");
+    });
+});
+
+describe("BSB => getDestination", () => {
+    const bsb = new BSB("http://host", "dummy", "password");
+
+    it(`100 has no destination`, async () => {
+        expect(bsb.getDestination("100")).to.be.equal(undefined);
+    });
+
+    it(`destination of 100!6 is 6`, async () => {
+        expect(bsb.getDestination("100!6")).to.be.equal("6");
+    });
+
+    it(`destination of 100.1!10 is 10`, async () => {
+        expect(bsb.getDestination("100.1!10")).to.be.equal("10");
+    });
+});
+
+describe("BSB => write", () => {
+    let body;
+    const server = http.createServer(async (req, res) => {
+        body = "";
+        for await (const chunk of req) {
+            body += chunk;
+        }
+        res.end(JSON.stringify({ [JSON.parse(body).Parameter]: { status: 1 } }));
+    });
+    let bsb;
+
+    before(async () => {
+        server.listen(0, "127.0.0.1");
+        await once(server, "listening");
+        // @ts-expect-error address() returns an object for tcp servers
+        bsb = new BSB(`127.0.0.1:${server.address().port}`);
+    });
+    after(() => server.close());
+
+    it(`710 is sent without destination`, async () => {
+        await bsb.write("710", 20, 0);
+        expect(JSON.parse(body)).to.be.deep.equal({ Parameter: "710", Value: 20, Type: "1" });
+    });
+
+    it(`710!8 is sent to destination 8`, async () => {
+        await bsb.write("710!8", 20, 0);
+        expect(JSON.parse(body)).to.be.deep.equal({ Parameter: "710", Value: 20, Type: "1", Destination: "8" });
     });
 });
 

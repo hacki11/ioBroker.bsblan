@@ -45,6 +45,7 @@ The BSB_LAN Interface brings the BSB (Boiler System Bus) to LAN. This adapter co
 -->
 ### **WORK IN PROGRESS**
 - (copilot) Adapter requires node.js >= 22 now
+- (JacksonTai2007) Write values to the configured destination e.g. `710!7`
 
 ### 1.0.0 (2026-02-28)
 * Breaking Change: Set your password in the adapter config again due to enabled encryption

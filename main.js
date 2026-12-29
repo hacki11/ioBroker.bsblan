@@ -134,13 +134,14 @@ class Bsblan extends utils.Adapter {
                 this.getObjectAsync(id)
                     .then(obj => {
                         if (obj && obj.native && obj.native.bsb) {
-                            return this.getBSB().write(obj.native.id, state.val, obj.native.bsb.dataType);
+                            const parameter = this.addDestination(obj.native.id);
+                            return this.getBSB().write(parameter, state.val, obj.native.bsb.dataType);
                         }
                         this.log.error(`Error getting BSB native information from: ${id}`);
                     })
                     .then(response => {
                         this.log.debug(`Received write response: ${JSON.stringify(response)}`);
-                        return this.getBSB().getParameter(Object.keys(response));
+                        return this.getBSB().getParameter(Object.keys(response).map(id => this.addDestination(id)));
                     })
                     .then(result => this.setStates(result))
                     .catch(error => {
@@ -156,6 +157,11 @@ class Bsblan extends utils.Adapter {
             // The state was deleted
             this.log.info(`state ${id} deleted`);
         }
+    }
+
+    addDestination(id) {
+        // native.id and the bsb_lan responses do not have the address, only the configured value "710!8" has it
+        return this.values?.find(value => this.getBSB().getId(value) === id) || id;
     }
 
     async initializeParameters(values) {
