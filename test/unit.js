@@ -1,7 +1,6 @@
-const { once } = require("node:events");
-const http = require("node:http");
 const {expect} = require("chai");
-const { describe, it, before, after } = require("node:test");
+const { describe, it } = require("node:test");
+const proxyquire = require("proxyquire");
 const BSB = require(__dirname + "/../lib/bsb");
 const bsbutils = require(__dirname + "/../lib/bsb_utils");
 
@@ -61,31 +60,22 @@ describe("BSB => getDestination", () => {
 
 describe("BSB => write", () => {
     let body;
-    const server = http.createServer(async (req, res) => {
-        body = "";
-        for await (const chunk of req) {
-            body += chunk;
-        }
-        res.end(JSON.stringify({ [JSON.parse(body).Parameter]: { status: 1 } }));
+    const StubbedBSB = proxyquire(__dirname + "/../lib/bsb", {
+        "promise-request-retry": async options => {
+            body = JSON.parse(JSON.stringify(options.body));
+            return { [body.Parameter]: { status: 1 } };
+        },
     });
-    let bsb;
-
-    before(async () => {
-        server.listen(0, "127.0.0.1");
-        await once(server, "listening");
-        // @ts-expect-error address() returns an object for tcp servers
-        bsb = new BSB(`127.0.0.1:${server.address().port}`);
-    });
-    after(() => server.close());
+    const bsb = new StubbedBSB("http://host", "dummy", "password");
 
     it(`710 is sent without destination`, async () => {
         await bsb.write("710", 20, 0);
-        expect(JSON.parse(body)).to.be.deep.equal({ Parameter: "710", Value: 20, Type: "1" });
+        expect(body).to.be.deep.equal({ Parameter: "710", Value: 20, Type: "1" });
     });
 
     it(`710!8 is sent to destination 8`, async () => {
         await bsb.write("710!8", 20, 0);
-        expect(JSON.parse(body)).to.be.deep.equal({ Parameter: "710", Value: 20, Type: "1", Destination: "8" });
+        expect(body).to.be.deep.equal({ Parameter: "710", Value: 20, Type: "1", Destination: "8" });
     });
 });
 
