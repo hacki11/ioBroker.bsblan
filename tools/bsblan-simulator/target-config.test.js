@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { execFileSync, spawnSync } = require("node:child_process");
-const { loadSettings, targetConfig, configureTarget } = require("../../.devcontainer/scripts/configure-target");
+const { loadSettings, targetConfig, configureTarget } = require("./configure-target");
 
 const wrapper = path.resolve(__dirname, "../../.devcontainer/scripts/postcreate_ext.sh");
 

@@ -1,9 +1,10 @@
 FROM iobroker/iobroker:latest
 RUN ln -s /opt/iobroker/node_modules/ /node_modules
 
-# add ssh client to be able to work with git
+# Upgrade the base image's Node 22 package before installing the adapter's dependencies.
+# Include the SSH client for Git.
 RUN apt-get update \
-    && apt-get -y --no-install-recommends install openssh-client
+    && apt-get -y --no-install-recommends install nodejs openssh-client
 
 COPY node-wrapper.sh /usr/bin/node-wrapper.sh
 RUN chmod +x /usr/bin/node-wrapper.sh \
