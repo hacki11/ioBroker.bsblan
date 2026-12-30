@@ -119,6 +119,8 @@
     "main.js"
   ],
   "scripts": {
+    "simulator": "node tools/bsblan-simulator/simulator.js",
+    "test:simulator": "mocha \"tools/bsblan-simulator/*.test.js\" --timeout 10000",
     "test:js": "mocha --config test/mocharc.custom.json \"{!(node_modules|test)/**/*.test.js,*.test.js,test/**/test!(PackageFiles|Startup).js}\"",
     "test:package": "mocha test/package --exit",
     "test:unit": "mocha test/unit --exit",

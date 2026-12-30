@@ -8,11 +8,14 @@
     // The .devcontainer/docker-compose.yml file contains any overrides you need/want to make.
     "dockerComposeFile": [ "docker-compose.yml" ],
 
- 	// Forwarding the nginx port to access ioBroker Admin interface
-    "forwardPorts": ["nginx:80"],
+    // Forwarding ioBroker Admin and the simulator dashboard
+    "forwardPorts": ["nginx:80", "bsblan-simulator:8080"],
 
-    // Name of the forwarded port
+    // Names of the forwarded ports
     "portsAttributes": {
+        "bsblan-simulator:8080": {
+            "label": "BSB-LAN simulator"
+        },
         "nginx:80": {
             "label": "ioBroker Admin UI"
         }
