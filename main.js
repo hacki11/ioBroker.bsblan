@@ -115,8 +115,11 @@ class Bsblan extends utils.Adapter {
     }
 
     refreshTimer() {
+        if (this.interval === undefined) {
+            return;
+        }
         this.log.debug("Reset Timer");
-        this.timer = setTimeout(() => this.update(), this.interval);
+        this.timer = this.setTimeout(() => this.update(), this.interval);
     }
 
     /**
@@ -556,7 +559,7 @@ class Bsblan extends utils.Adapter {
      */
     onUnload(callback) {
         try {
-            clearTimeout(this.timer);
+            this.clearTimeout(this.timer);
             this.log.info("cleaned everything up...");
             callback();
         } catch (e) {
