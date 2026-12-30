@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSB-LAN simulator</title>
+<style>
+:root {
+    color-scheme: dark;
+    font: 16px system-ui, sans-serif;
+    background: #101923;
+    color: #e6edf3;
+}
+body {
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+.controls {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+p { color: #adbdcc; }
+section {
+    background: #192633;
+    border-radius: 12px;
+    padding: 1.2rem;
+    margin: 1rem 0;
+}
+label { display: inline-block; margin: .4rem; }
+button, select, input {
+    font: inherit;
+    color: inherit;
+    background: #263a4c;
+    border: 1px solid #557086;
+    border-radius: 6px;
+    padding: .45rem;
+    margin: .2rem;
+}
+button { cursor: pointer; }
+button:hover { background: #35566d; }
+button:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 2px solid #88cfff;
+    outline-offset: 2px;
+}
+table { width: 100%; border-collapse: collapse; }
+td, th {
+    text-align: left;
+    padding: .5rem;
+    border-bottom: 1px solid #3b5063;
+}
+pre {
+    white-space: pre;
+    max-height: 480px;
+    font: 13px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace;
+    background: #101923;
+    border: 1px solid #3b5063;
+    border-radius: 6px;
+    padding: .8rem;
+    overflow: auto;
+}
+#error { color: #ffb3ab; }
+input { max-width: 190px; }
+.scroll { overflow: auto; }
+</style>
+<div class="controls">
+<h1>BSB-LAN simulator</h1>
+<p>One simulated gateway. Change firmware and device behavior while ioBroker is running.</p>
+<p id="error" role="alert"></p>
+<section>
+<h2>Device</h2>
+<label>Firmware <select id="profile"><option>5.1</option><option>2.2.1</option></select></label>
+<label>Availability <select id="availability"><option>online</option><option>timeout</option><option>refused</option></select></label>
+<button id="apply">Apply</button><span id="current"></span>
+</section>
+<section>
+<h2>Next response</h2>
+<label>Delay (ms) <input id="delay" type="number" min="0" max="120000" value="0"></label><button id="set-delay">Set delay</button>
+<label>Write status <select id="write-status"><option value="">Normal</option><option value="0">0: failure</option><option value="1">1: success</option><option value="2">2: read-only</option></select></label><button id="set-write">Set write status</button>
+<label>HTTP error <input id="http-status" type="number" min="400" max="599" value="503"></label><button id="set-http">Fail next request</button>
+<p id="pending"></p>
+</section>
+<section>
+<h2>Parameters</h2>
+<p>Select a destination to view and edit its values, including read-only sensors. Use <code>---</code> to simulate an unavailable numeric value. Errors and values remain until changed or the simulator restarts.</p>
+<label>Destination <input id="destination" type="number" min="0" max="255" value="0"></label>
+<div class="scroll"><table><thead><tr><th>ID</th><th>Name</th><th id="value-heading">Value at destination 0</th><th>New value</th><th>Query error</th><th></th></tr></thead><tbody id="parameters"></tbody></table></div>
+</section>
+</div>
+<section><h2>Requests</h2><p>Newest first. One request and response per line; scroll horizontally for full payloads. Times are UTC.</p><button id="clear-log">Clear log</button><label><input id="auto-scroll" type="checkbox" checked> Auto-scroll</label><pre id="log"></pre></section>
+<script src="dashboard.js"></script>
+</html>

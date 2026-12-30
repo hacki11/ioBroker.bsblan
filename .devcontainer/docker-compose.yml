@@ -36,3 +36,18 @@ services:
         ports:
             # Port will be forwarded in the devcontainer
             - 80
+
+    # One gateway; firmware can be changed through its dashboard at runtime.
+    bsblan-simulator:
+        build: ../tools/bsblan-simulator
+        volumes:
+            - ../tools/bsblan-simulator:/simulator:ro
+        container_name: bsblan-simulator
+        environment:
+            SIM_PROFILE: "5.1"
+        expose:
+            - 8081
+        ports:
+            # Fixed container port; Docker chooses an available host port.
+            - target: 8080
+              host_ip: 127.0.0.1

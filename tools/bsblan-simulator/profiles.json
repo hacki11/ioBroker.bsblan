@@ -1,0 +1,12 @@
+{
+  "2.2.1": {
+    "version": "2.2.1-20221101122308",
+    "apiVersion": "2.0",
+    "legacy": true
+  },
+  "5.1": {
+    "version": "5.1.1-20260316232429",
+    "apiVersion": "2.0",
+    "legacy": false
+  }
+}
