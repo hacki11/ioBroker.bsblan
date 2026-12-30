@@ -37,6 +37,7 @@ The BSB_LAN Interface brings the BSB (Boiler System Bus) to LAN. This adapter co
   * compile & upload 
 - Add IDs which should be written to Adapter instance config (see Usage)
 - Numbers, Enums and hr:min types are now writable (of course only writable IDs can be written)
+- Use `710!8` to address parameter `710` on bus destination `8`. Addressed writes require BSB-LAN 2.0 or later. On firmware 2.0 through 3.0, the write can reach the requested destination even though the read returns the default controller's value. Upgrade to 3.1 or later for addressed reads. The adapter only acknowledges an explicitly addressed value when the device confirms the destination.
 
 ## Changelog
 <!--

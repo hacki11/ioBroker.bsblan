@@ -21,8 +21,8 @@ class Bsblan extends utils.Adapter {
             ...options,
             name: "bsblan",
         });
-        /** @type {Map<string, Parameter>} */
         this.parametersById = new Map();
+        this.unverifiedDestinations = new Set();
         this.on("ready", this.onReady.bind(this));
         this.on("stateChange", this.onStateChange.bind(this));
         this.on("unload", this.onUnload.bind(this));
@@ -60,7 +60,6 @@ class Bsblan extends utils.Adapter {
     }
 
     resolveConfigValues() {
-        /** @type {Map<string, Parameter>} */
         const parameters = new Map();
         for (const line of this.config.values.split(/\r?\n/)) {
             for (const entry of line.split(",")) {
@@ -239,7 +238,7 @@ class Bsblan extends utils.Adapter {
         const createdValues = new Set();
         for (const value of category.values) {
             const id = value.id;
-            if (id in params) {
+            if (id in params && Object.hasOwn(values, id)) {
                 this.setupObject(id, params[id], values[id]).catch(error => this.errorHandler(error));
                 createdValues.add(value);
             }
@@ -324,12 +323,14 @@ class Bsblan extends utils.Adapter {
 
         // @ts-expect-error "unclear why obj should not be the right type"
         await this.setObjectNotExistsAsync(this.createId(key, param.name), obj)
-            .then(() =>
-                this.setStateAsync(this.createId(key, param.name), {
-                    val: this.parseValue(value.value, value.dataType),
-                    ack: true,
-                }),
-            )
+            .then(() => {
+                if (this.hasMatchingDestination(key, value)) {
+                    return this.setStateAsync(this.createId(key, param.name), {
+                        val: this.parseValue(value.value, value.dataType),
+                        ack: true,
+                    });
+                }
+            })
             .catch(error => this.errorHandler(error));
     }
 
@@ -382,9 +383,35 @@ class Bsblan extends utils.Adapter {
         }
     }
 
+    hasMatchingDestination(id, value) {
+        const parameter = this.parametersById.get(id);
+        if (parameter?.destination === undefined) {
+            return true;
+        }
+        // Firmware 3.1 returns the destination as a string. Newer versions can return a number.
+        const reported = value.destination;
+        if (
+            (typeof reported === "number" || (typeof reported === "string" && /^\d+$/.test(reported))) &&
+            Number(reported) === Number(parameter.destination)
+        ) {
+            this.unverifiedDestinations.delete(id);
+            return true;
+        }
+        if (!this.unverifiedDestinations.has(id)) {
+            this.log.warn(
+                `Ignoring value for ${parameter}: BSB-LAN did not confirm the requested destination. Addressed reads require firmware 3.1 or later.`,
+            );
+            this.unverifiedDestinations.add(id);
+        }
+        return false;
+    }
+
     setStates(data) {
         this.log.debug(`/JQ Response: ${JSON.stringify(data)}`);
         for (const key of Object.keys(data)) {
+            if (!this.hasMatchingDestination(key, data[key])) {
+                continue;
+            }
             this.setStateAsync(this.createId(key, data[key].name), {
                 val: this.parseValue(data[key].value, data[key].dataType),
                 ack: true,

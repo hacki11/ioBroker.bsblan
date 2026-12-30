@@ -193,6 +193,31 @@ describe("Adapter parameter handling", () => {
         expect(requests[1].uri).to.equal("http://host/JQ=710");
     });
 
+    it("only acknowledges an addressed write when readback confirms the destination", async () => {
+        const { adapter, requests } = createHarness("710!8");
+        const warnings = [];
+        const updates = [];
+        adapter.log.warn = message => warnings.push(message);
+        adapter.getObjectAsync = async () => ({ native: { id: "710", bsb: { dataType: 0 } } });
+        adapter.setStateAsync = async (id, state) => { updates.push({ id, state }); };
+
+        // The stub returns a legacy response with no destination after the write.
+        await adapter.onStateChange("bsblan.0.Temperature_(710)", { val: 25, ack: false });
+        expect(requests[0].body.Destination).to.equal("8");
+        expect(requests[1].uri).to.equal("http://host/JQ=710!8");
+        expect(updates).to.be.empty;
+
+        // Polling must also ignore a response from the default controller.
+        adapter.setStates({ "710": { name: "Temperature", value: "20", dataType: 0, destination: 0 } });
+        expect(updates).to.be.empty;
+        expect(warnings).to.have.length(1);
+        expect(warnings[0]).to.include("710!8");
+
+        // Firmware 3.1 reports the destination as a string.
+        adapter.setStates({ "710": { name: "Temperature", value: "25", dataType: 0, destination: "8" } });
+        expect(updates).to.deep.equal([{ id: "Temperature_(710)", state: { val: 25, ack: true } }]);
+    });
+
     it("does not read back a rejected write", async () => {
         const { adapter, requests, errors } = createHarness("710!8");
         adapter.getObjectAsync = async () => ({ native: { id: "710", bsb: { dataType: 0 } } });
