@@ -8,6 +8,7 @@
 // you need to create an adapter
 const utils = require("@iobroker/adapter-core");
 const BSB = require("./lib/bsb");
+const Parameter = require("./lib/parameter");
 const { InfoObjects } = require("./lib/config");
 const bsbutils = require("./lib/bsb_utils");
 
@@ -20,6 +21,8 @@ class Bsblan extends utils.Adapter {
             ...options,
             name: "bsblan",
         });
+        this.parametersById = new Map();
+        this.unverifiedDestinations = new Set();
         this.on("ready", this.onReady.bind(this));
         this.on("stateChange", this.onStateChange.bind(this));
         this.on("unload", this.onUnload.bind(this));
@@ -36,7 +39,7 @@ class Bsblan extends utils.Adapter {
             this.interval = 10000;
         }
 
-        this.values = this.resolveConfigValues();
+        this.parametersById = this.resolveConfigValues();
 
         await this.migrateExistingObjects();
 
@@ -57,39 +60,36 @@ class Bsblan extends utils.Adapter {
     }
 
     resolveConfigValues() {
-        const bsb = this.getBSB();
-        const values = new Set();
+        const parameters = new Map();
         for (const line of this.config.values.split(/\r?\n/)) {
             for (const entry of line.split(",")) {
                 const value = entry.trim();
-                if (value.length === 0) {
-                    //ignore
-                } else if (!bsb.validateParameterId(value)) {
-                    this.log.error(`${value} is not a valid id to retrieve.`);
-                } else {
-                    // do not allow adding more than one parameter per address
-                    const id = bsb.getId(value);
-                    let unique = true;
-                    for (const setValue of values) {
-                        if (setValue != value && bsb.getId(setValue) == id) {
-                            this.log.error(
-                                `Can not add parameter ${value}. ${
-                                    setValue
-                                } already exists, only one address is supported per parameter!`,
-                            );
-                            unique = false;
-                            break;
-                        }
-                    }
-                    if (unique) {
-                        values.add(bsb.trimParameterId(value));
-                    }
+                if (!value) {
+                    continue;
                 }
+                let parameter;
+                try {
+                    parameter = Parameter.parse(value);
+                } catch {
+                    this.log.error(`${value} is not a valid id to retrieve.`);
+                    continue;
+                }
+                const existing = parameters.get(parameter.id);
+                if (existing) {
+                    if (existing.destination !== parameter.destination) {
+                        this.log.error(
+                            `Can not add parameter ${value}. ${existing} already exists, only one address is supported per parameter!`,
+                        );
+                    }
+                    continue;
+                }
+                parameters.set(parameter.id, parameter);
             }
         }
-        const valuesArray = [...values].sort(bsbutils.bsbSort);
-        this.log.info(`Values found: ${valuesArray}`);
-        return valuesArray;
+        const values = [...parameters.values()].sort(bsbutils.bsbSort);
+        this.log.info(`Values found: ${values}`);
+        // Map iteration preserves the order required for querying destinations.
+        return new Map(values.map(parameter => [parameter.id, parameter]));
     }
 
     async update() {
@@ -100,10 +100,10 @@ class Bsblan extends utils.Adapter {
         });
 
         this.log.debug("Update parameters ...");
-        await this.detectNewObjects(this.values)
+        await this.detectNewObjects()
             .then(newValues => this.initializeParameters(newValues))
             .then(() => this.connectionHandler(true))
-            .then(() => this.getBSB().getParameter(this.values))
+            .then(() => this.getBSB().getParameter(this.parametersById.values()))
             .then(result => this.setStates(result))
             .then(() => this.getBSB().query24hAverages())
             .then(result24h => this.set24hAverages(result24h))
@@ -134,31 +134,37 @@ class Bsblan extends utils.Adapter {
             if (this.bsb && state && !state.ack) {
                 this.log.info(`Sending write request for ${id} (value: ${state.val})`);
 
-                this.getObjectAsync(id)
-                    .then(obj => {
-                        if (obj && obj.native && obj.native.bsb) {
-                            return this.getBSB().write(obj.native.id, state.val, obj.native.bsb.dataType);
-                        }
+                try {
+                    const obj = await this.getObjectAsync(id);
+                    if (!obj || !obj.native || !obj.native.bsb) {
                         this.log.error(`Error getting BSB native information from: ${id}`);
-                    })
-                    .then(response => {
-                        this.log.debug(`Received write response: ${JSON.stringify(response)}`);
-                        return this.getBSB().getParameter(Object.keys(response));
-                    })
-                    .then(result => this.setStates(result))
-                    .catch(error => {
-                        if (error.name === "BSBWriteError") {
-                            this.log.error(`Error writing value: ${error.message}`);
-                            // ignore
-                        } else {
-                            this.errorHandler(error);
-                        }
-                    });
+                        return;
+                    }
+                    const parameter = this.resolveConfiguredParameter(obj.native.id);
+                    const response = await this.getBSB().write(parameter, state.val, obj.native.bsb.dataType);
+                    this.log.debug(`Received write response: ${JSON.stringify(response)}`);
+                    const result = await this.getBSB().getParameter([parameter]);
+                    this.setStates(result);
+                } catch (error) {
+                    if (error.name === "BSBWriteError") {
+                        this.log.error(`Error writing value: ${error.message}`);
+                    } else {
+                        this.errorHandler(error);
+                    }
+                }
             }
         } else {
             // The state was deleted
             this.log.info(`state ${id} deleted`);
         }
+    }
+
+    /**
+     * @param {string} id Bare ID from an existing ioBroker object.
+     * @returns {Parameter} Configured target, or the default target for an unconfigured ID.
+     */
+    resolveConfiguredParameter(id) {
+        return this.parametersById.get(id) || Parameter.parse(id);
     }
 
     async initializeParameters(values) {
@@ -173,7 +179,7 @@ class Bsblan extends utils.Adapter {
 
         for (const value of values) {
             for (const category of Object.keys(this.categories)) {
-                if (this.getBSB().valueInCategory(value, this.categories[category])) {
+                if (value.isInCategory(this.categories[category])) {
                     const obj = {
                         id: category,
                         native: this.categories[category],
@@ -213,20 +219,16 @@ class Bsblan extends utils.Adapter {
         }
     }
 
-    detectNewObjects(values) {
-        // native.id stores the id without the address, so we need also to use only the part without the address
-        const newValues = new Set();
-        values.map(value => newValues.add(this.getBSB().getId(value)));
+    detectNewObjects() {
+        // Match existing objects by bare ID, while retaining each parameter's destination.
+        const newValues = new Map(this.parametersById);
         return this.getAdapterObjectsAsync().then(records => {
-            for (const key of Object.keys(records)) {
-                if (records[key].native) {
-                    const id = records[key].native.id;
-                    if (newValues.has(id)) {
-                        newValues.delete(id);
-                    }
+            for (const record of Object.values(records)) {
+                if (record.native) {
+                    newValues.delete(record.native.id);
                 }
             }
-            return newValues;
+            return new Set(newValues.values());
         });
     }
 
@@ -235,8 +237,8 @@ class Bsblan extends utils.Adapter {
         this.log.info(`Setup category ${category.id}: ${name}`);
         const createdValues = new Set();
         for (const value of category.values) {
-            const id = this.getBSB().getId(value);
-            if (id in params) {
+            const id = value.id;
+            if (id in params && Object.hasOwn(values, id)) {
                 this.setupObject(id, params[id], values[id]).catch(error => this.errorHandler(error));
                 createdValues.add(value);
             }
@@ -321,12 +323,14 @@ class Bsblan extends utils.Adapter {
 
         // @ts-expect-error "unclear why obj should not be the right type"
         await this.setObjectNotExistsAsync(this.createId(key, param.name), obj)
-            .then(() =>
-                this.setStateAsync(this.createId(key, param.name), {
-                    val: this.parseValue(value.value, value.dataType),
-                    ack: true,
-                }),
-            )
+            .then(() => {
+                if (this.hasMatchingDestination(key, value)) {
+                    return this.setStateAsync(this.createId(key, param.name), {
+                        val: this.parseValue(value.value, value.dataType),
+                        ack: true,
+                    });
+                }
+            })
             .catch(error => this.errorHandler(error));
     }
 
@@ -379,9 +383,35 @@ class Bsblan extends utils.Adapter {
         }
     }
 
+    hasMatchingDestination(id, value) {
+        const parameter = this.parametersById.get(id);
+        if (parameter?.destination === undefined) {
+            return true;
+        }
+        // Firmware 3.1 returns the destination as a string. Newer versions can return a number.
+        const reported = value.destination;
+        if (
+            (typeof reported === "number" || (typeof reported === "string" && /^\d+$/.test(reported))) &&
+            Number(reported) === Number(parameter.destination)
+        ) {
+            this.unverifiedDestinations.delete(id);
+            return true;
+        }
+        if (!this.unverifiedDestinations.has(id)) {
+            this.log.warn(
+                `Ignoring value for ${parameter}: BSB-LAN did not confirm the requested destination. Addressed reads require firmware 3.1 or later.`,
+            );
+            this.unverifiedDestinations.add(id);
+        }
+        return false;
+    }
+
     setStates(data) {
         this.log.debug(`/JQ Response: ${JSON.stringify(data)}`);
         for (const key of Object.keys(data)) {
+            if (!this.hasMatchingDestination(key, data[key])) {
+                continue;
+            }
             this.setStateAsync(this.createId(key, data[key].name), {
                 val: this.parseValue(data[key].value, data[key].dataType),
                 ack: true,
@@ -510,12 +540,12 @@ class Bsblan extends utils.Adapter {
         Object.values(objects)
             .filter(obj => obj.native)
             .filter(obj => obj.native.id)
-            .filter(obj => !this.getBSB().validateParameterId(obj.native.id))
+            .filter(obj => !Parameter.isValid(obj.native.id))
             .map(obj => (ids[obj.native.id] = obj));
 
         // fetch parameter definitions (bsb_lan > 2.x)
         const defs = await this.getBSB()
-            .getParameterDefinitionAsync(this.values)
+            .getParameterDefinitionAsync(this.parametersById.values())
             .catch(error => this.errorHandler(error));
 
         if (defs != null) {

@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const http = require("node:http");
 const { createSimulator } = require("./simulator");
 const BSB = require("../../lib/bsb");
+const Parameter = require("../../lib/parameter");
 
 // A real socket client so transport failures are exercised too.
 function request(port, path, data, timeout = 1000, auth) {
@@ -64,11 +65,11 @@ describe("BSB-LAN simulator", function () {
             const categories = await client.categories();
             assert.equal(categories[6].min, 700);
             assert.equal((await client.category(6))[700].possibleValues[1].desc, "Automatic");
-            const p = "710";
+            const p = Parameter.parse("710");
             assert.equal((await client.getParameterDefinitionAsync([p]))[710].dataType, 0);
             await client.write(p, 22.5, 0);
             assert.equal((await client.getParameter([p]))[710].value, "22.5");
-            await assert.rejects(client.write("8700", 99, 0), { name: "BSBWriteError" });
+            await assert.rejects(client.write(Parameter.parse("8700"), 99, 0), { name: "BSBWriteError" });
             const averages = await client.query24hAverages();
             assert.deepEqual(Object.keys(averages), ["20050", "20051"]);
             const values = await client.getParameter(Array.from({ length: 65 }, () => p));
@@ -91,15 +92,11 @@ describe("BSB-LAN simulator", function () {
         assert.equal(data[710].payload, "");
         assert.equal(data["20200.1"].destination, 8);
         const client = new BSB(`127.0.0.1:${sim.devicePort}`);
-        const write = await request(sim.devicePort, "/JS", {
-            Parameter: "710",
-            Value: 25,
-            Type: "1",
-            Destination: "8",
-        });
-        assert.equal(write.data[710].status, 1);
-        assert.equal(write.data[710].destination, 8);
-        assert.equal((await client.getParameter(["710!8"]))[710].value, "25");
+        const parameter = Parameter.parse("710!8");
+        const write = await client.write(parameter, 25, 0);
+        assert.equal(write[710].status, 1);
+        assert.equal(write[710].destination, 8);
+        assert.equal((await client.getParameter([parameter]))[710].value, "25");
         assert.equal((await get("/JQ=710")).data[710].value, "21.0");
         await control({ profile: "2.2.1" });
         assert.equal((await get("/JQ=710!8")).data[710].value, "21.0");
@@ -118,14 +115,14 @@ describe("BSB-LAN simulator", function () {
 
     it("models write failures, value conversions and read-only values", async () => {
         const client = new BSB(`127.0.0.1:${sim.devicePort}`);
-        await client.write("501", "07:30", 4);
+        await client.write(Parameter.parse("501"), "07:30", 4);
         assert.equal((await get("/JQ=501")).data[501].value, "07:30");
-        await client.write("0", "30.12.2026 14:30:00", 5);
+        await client.write(Parameter.parse("0"), "30.12.2026 14:30:00", 5);
         assert.equal((await get("/JQ=0")).data[0].value, "30.12.2026 14:30:00");
         await control({ nextWriteStatus: 0 });
-        await assert.rejects(client.write("710", 99, 0), { name: "BSBWriteError" });
+        await assert.rejects(client.write(Parameter.parse("710"), 99, 0), { name: "BSBWriteError" });
         assert.equal((await get("/JQ=710")).data[710].value, "21.0");
-        await client.write("710", 22, 0);
+        await client.write(Parameter.parse("710"), 22, 0);
         assert.equal((await get("/JQ=710")).data[710].value, "22");
         await control({ values: { 8700: "---" }, errors: { 8700: 7 } });
         assert.equal((await get("/JQ=8700")).data[8700].error, 7);
