@@ -105,9 +105,6 @@ The BSB_LAN Interface brings the BSB (Boiler System Bus) to LAN. This adapter co
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
-## Credits
-- Icon made by [Freepik](https://www.freepik.com/home) from www.flaticon.com
-
 ## License
 MIT License
 
