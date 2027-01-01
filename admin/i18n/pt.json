@@ -1,0 +1,11 @@
+{
+    "connection": "Conexão BSB-LAN",
+    "bsblanHostLabel": "Host ou endereço IP",
+    "hostHelp": "Insira o nome do host ou endereço IP do seu gateway BSB-LAN. Adicione :port se usar uma porta personalizada.",
+    "interval": "Intervalo de consulta (segundos)",
+    "password": "Senha",
+    "polling": "Consulta periódica",
+    "user": "Nome de usuário",
+    "values": "IDs de parâmetros",
+    "valuesHelp": "Separe os IDs dos parâmetros com vírgulas ou quebras de linha. Use ! para indicar o endereço de destino no barramento, por exemplo 710!8."
+}

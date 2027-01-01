@@ -1,0 +1,11 @@
+{
+    "connection": "Connexion BSB-LAN",
+    "bsblanHostLabel": "Hôte ou adresse IP",
+    "hostHelp": "Saisissez le nom d'hôte ou l'adresse IP de votre passerelle BSB-LAN. Ajoutez :port s'il utilise un port personnalisé.",
+    "interval": "Intervalle d'interrogation (secondes)",
+    "password": "Mot de passe",
+    "polling": "Interrogation",
+    "user": "Nom d'utilisateur",
+    "values": "ID de paramètres",
+    "valuesHelp": "Séparez les ID de paramètres par des virgules ou des sauts de ligne. Utilisez ! pour indiquer une adresse de destination sur le bus, par exemple 710!8."
+}

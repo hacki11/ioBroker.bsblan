@@ -1,0 +1,11 @@
+{
+    "connection": "Conexión BSB-LAN",
+    "bsblanHostLabel": "Host o dirección IP",
+    "hostHelp": "Ingrese el nombre de host o la dirección IP de su puerta de enlace BSB-LAN. Agregue :port si usa un puerto personalizado.",
+    "interval": "Intervalo de sondeo (segundos)",
+    "password": "Contraseña",
+    "polling": "Sondeo",
+    "user": "Nombre de usuario",
+    "values": "ID de parámetros",
+    "valuesHelp": "Separe los ID de los parámetros con comas o saltos de línea. Use ! para indicar una dirección de destino en el bus, por ejemplo 710!8."
+}

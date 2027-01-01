@@ -1,0 +1,11 @@
+{
+    "connection": "BSB-LAN 连接",
+    "bsblanHostLabel": "主机或IP地址",
+    "hostHelp": "输入 BSB-LAN 网关的主机名或 IP 地址。如果使用自定义端口，请添加 :port。",
+    "interval": "轮询间隔（秒）",
+    "password": "密码",
+    "polling": "轮询",
+    "user": "用户名",
+    "values": "参数 ID",
+    "valuesHelp": "使用逗号或换行符分隔参数 ID。使用 ! 指定总线目标地址，例如 710!8。"
+}

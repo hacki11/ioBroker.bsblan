@@ -1,0 +1,11 @@
+{
+    "connection": "Połączenie BSB-LAN",
+    "bsblanHostLabel": "Host lub adres IP",
+    "hostHelp": "Wprowadź nazwę hosta lub adres IP bramy BSB-LAN. Dodaj :port, jeśli używa niestandardowego portu.",
+    "interval": "Interwał odpytywania (sekundy)",
+    "password": "Hasło",
+    "polling": "Odpytywanie",
+    "user": "Nazwa użytkownika",
+    "values": "Identyfikatory parametrów",
+    "valuesHelp": "Oddziel identyfikatory parametrów przecinkami lub znakami nowej linii. Użyj !, aby wskazać adres docelowy na magistrali, na przykład 710!8."
+}

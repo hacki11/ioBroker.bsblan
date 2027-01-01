@@ -1,0 +1,11 @@
+{
+    "connection": "BSB-LAN connection",
+    "bsblanHostLabel": "Host or IP address",
+    "hostHelp": "Enter the hostname or IP address of your BSB-LAN gateway. Add :port if it uses a custom port.",
+    "user": "Username",
+    "password": "Password",
+    "polling": "Polling",
+    "interval": "Polling interval (seconds)",
+    "values": "Parameter IDs",
+    "valuesHelp": "Separate parameter IDs with commas or line breaks. Use ! to specify a bus destination, for example 710!8."
+}

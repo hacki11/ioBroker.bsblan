@@ -1,0 +1,11 @@
+{
+    "connection": "Connessione BSB-LAN",
+    "bsblanHostLabel": "Host o indirizzo IP",
+    "hostHelp": "Inserisci il nome host o l'indirizzo IP del tuo gateway BSB-LAN. Aggiungi :port se utilizza una porta personalizzata.",
+    "interval": "Intervallo di polling (secondi)",
+    "password": "Password",
+    "polling": "Polling",
+    "user": "Nome utente",
+    "values": "ID dei parametri",
+    "valuesHelp": "Separa gli ID dei parametri con virgole o interruzioni di riga. Usa ! per indicare un indirizzo di destinazione sul bus, ad esempio 710!8."
+}

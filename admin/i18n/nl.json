@@ -1,0 +1,11 @@
+{
+    "connection": "BSB-LAN-verbinding",
+    "bsblanHostLabel": "Host- of IP-adres",
+    "hostHelp": "Voer de hostnaam of het IP-adres van uw BSB-LAN-gateway in. Voeg :port toe als er een aangepaste poort wordt gebruikt.",
+    "interval": "Polling-interval (seconden)",
+    "password": "Wachtwoord",
+    "polling": "Polling",
+    "user": "Gebruikersnaam",
+    "values": "Parameter-ID's",
+    "valuesHelp": "Scheid parameter-ID's met komma's of regeleinden. Gebruik ! om een bestemmingsadres op de bus op te geven, bijvoorbeeld 710!8."
+}

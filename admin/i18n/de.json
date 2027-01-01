@@ -1,0 +1,11 @@
+{
+    "connection": "BSB-LAN-Verbindung",
+    "bsblanHostLabel": "Hostname oder IP-Adresse",
+    "hostHelp": "Gib den Hostnamen oder die IP-Adresse deines BSB-LAN-Gateways ein. Ergänze bei Bedarf :Port.",
+    "interval": "Abfrageintervall (Sekunden)",
+    "password": "Passwort",
+    "polling": "Abfrage",
+    "user": "Benutzername",
+    "values": "Parameter-IDs",
+    "valuesHelp": "Trenne die Parameter-IDs durch Kommas oder Zeilenumbrüche. Gib eine Bus-Zieladresse mit ! an, zum Beispiel 710!8."
+}

@@ -49,6 +49,7 @@ The BSB_LAN Interface brings the BSB (Boiler System Bus) to LAN. This adapter co
 - (JacksonTai2007) Write values to the configured destination e.g. `710!7`
 - (hacki11) Add bsb-lan simulator for development
 - (hacki11) Update dependencies
+- Migrate the adapter settings UI to ioBroker Admin JSON Config.
 
 ### 1.0.0 (2026-02-28)
 * Breaking Change: Set your password in the adapter config again due to enabled encryption

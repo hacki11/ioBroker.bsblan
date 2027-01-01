@@ -1,0 +1,54 @@
+{
+    "i18n": true,
+    "type": "panel",
+    "items": {
+        "_connection": {
+            "type": "header",
+            "text": "connection",
+            "size": 2
+        },
+        "host": {
+            "type": "text",
+            "label": "bsblanHostLabel",
+            "help": "hostHelp",
+            "newLine": true,
+            "xs": 12,
+            "sm": 6
+        },
+        "user": {
+            "type": "text",
+            "label": "user",
+            "trim": false,
+            "xs": 12,
+            "sm": 3
+        },
+        "password": {
+            "type": "password",
+            "label": "password",
+            "xs": 12,
+            "sm": 3
+        },
+        "_polling": {
+            "type": "header",
+            "text": "polling",
+            "size": 2
+        },
+        "interval": {
+            "type": "number",
+            "label": "interval",
+            "min": 10,
+            "newLine": true,
+            "xs": 12,
+            "sm": 4
+        },
+        "values": {
+            "type": "text",
+            "label": "values",
+            "help": "valuesHelp",
+            "minRows": 4,
+            "trim": false,
+            "newLine": true,
+            "xs": 12
+        }
+    }
+}
