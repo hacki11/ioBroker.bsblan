@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "bsblan",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "news": {
+      "1.1.0": {
+        "en": "Adapter requires node.js >= 22 now\nWrite values to the configured destination e.g. `710!7`\nAdd bsb-lan simulator for development\nUpdate dependencies\nMigrate the adapter settings UI to ioBroker Admin JSON Config.",
+        "de": "Adapter benötigt jetzt node.js >= 22\nWerte in das konfigurierte Ziel schreiben, z. B. `710! 7`\nBSB-LAN-Simulator zur Entwicklung\nAbhängigkeiten updaten\nMigrieren Sie die Adapter-UI zu ioBroker Admin JSON Config.",
+        "ru": "Теперь для адаптера требуется файл node.js >= 22\nЗапишите значения в настроенное место назначения, например `710! 7`\nДобавить симулятор bsb-lan для разработки\nОбновить зависимости\nПеренесите пользовательский интерфейс настроек адаптера в IOBroker Admin JSON Config.",
+        "pt": "O adaptador exige node.js >= 2\nGrave valores no destino configurado, ex: `710! 7`\nAdicione o simulador bsb-lan para criar\nAtualizar dependências\nMigre a UI do adaptador para IOBroker Admin JSON Config.",
+        "nl": "Voor de adapter is nu node.js >= 22 nodig\nSchrijf waarden naar de geconfigureerde bestemming, bijvoorbeeld `710! 7`\nBSB-LAN-simulator toevoegen voor ontwikkeling\nAfhankelijkheden bijwerken\nMigreer de gebruikersinterface van de adapterinstellingen naar IOBroker Admin JSON Config.",
+        "fr": "Adapter nécessite node.js >= 22\nÉcrivez des valeurs à la destination configurée, par exemple « 710 ! 7`\nAjouter un simulateur BSB-LAN pour développer\nMettre à jour les dépendances\nMigrez l'interface de l'adaptateur vers IOBroker Admin JSON Config.",
+        "it": "Adapter richiede node.js =2 ora\nScrive valori nella meta configurata, ad es. `710! 7`\nAggiunga un simulatore bsb-lan\nAggiorna dipendenze\nMigra l'interfaccia utente a IOBroker Admin JSON Config.",
+        "es": "El adaptador necesita node.js >= 22 ahora\nEscriba valores en el destino configurado, por ejemplo, 710! 7`\nAñada un simulador bsb-lan para desarrollarlo\nActualizar dependencias\nMigre la interfaz de usuario del adaptador a IOBroker Admin JSON Config.",
+        "pl": "Adapter wymaga teraz node.js >= 22\nZapisz wartości do skonfigurowanego miejsca docelowego np. `710! 7`\nDodaj symulator bsb-lan do rozwoju\nZaktualizuj zależności\nPrzenieś interfejs użytkownika ustawień adaptera do konfiguracji JSON administratora iOBroker.",
+        "uk": "Адаптер вимагає node.js >= 22 зараз\nЗапишіть значення до налаштованого пункту призначення, наприклад `710! 7'\nДодайте симулятор bsb-lan для розробки\nОновлення залежностей\nПеренесіть інтерфейс налаштувань адаптера до IObroker Admin JSON Config.",
+        "zh-cn": "适配器现在需要 node.js >= 22\n将值写入配置的目的地，例如 `710!7`\n添加 bsb-lan 模拟器进行开发\n更新依赖关系\n将适配器设置 UI 迁移到 IOBroker 管理员 JSON 配置。"
+      },
       "1.0.0": {
         "en": "Breaking Change: Set your password in the adapter config again due to enabled encryption",
         "de": "Veränderung: Setzen Sie Ihr Passwort im Adapter config erneut durch die aktivierte Verschlüsselung",
@@ -80,19 +93,6 @@
         "pl": "Dodaj obsługę oprogramowania układowego BSBLAN V2",
         "uk": "Додайте підтримку прошивки BSBLAN V2",
         "zh-cn": "添加对BSBLAN固件V2的支持"
-      },
-      "0.2.2": {
-        "en": "Replace invalid characters for Object-IDs stated by JS-Controller",
-        "de": "Ersetzt für JS-Controller üngültige Zeichen für Objekt-IDs",
-        "ru": "Замените недействительные символы для объектов-id, указанных JS-Controller",
-        "pt": "Substitua caracteres inválidos por IDs de objetos declarados pelo JS-Controller",
-        "nl": "Vervang ongeldige tekens voor object-ID's vermeld door JS-Controller",
-        "fr": "Remplacez les caractères non valides pour les ID objet indiqués par JS-contrôleur",
-        "it": "Sostituisci i caratteri non validi per gli ID oggetti indicati da JS-Controller",
-        "es": "Reemplace los caracteres no válidos para los ID de objetos establecidos por JS-Controller",
-        "pl": "Wymień nieprawidłowe znaki dla identyfikatorów obiektowych podane przez JS-Controller",
-        "uk": "Замініть недійсні символи для об'єктів, зазначених JS-контролером",
-        "zh-cn": "替换JS-Controller所说的对象ID的无效字符"
       }
     },
     "titleLang": {

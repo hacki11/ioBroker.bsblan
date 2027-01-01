@@ -44,7 +44,7 @@ The BSB_LAN Interface brings the BSB (Boiler System Bus) to LAN. This adapter co
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.1.0 (2027-01-01)
 - (copilot) Adapter requires node.js >= 22 now
 - (JacksonTai2007) Write values to the configured destination e.g. `710!7`
 - (hacki11) Add bsb-lan simulator for development
@@ -65,43 +65,6 @@ The BSB_LAN Interface brings the BSB (Boiler System Bus) to LAN. This adapter co
 
 ### 0.3.3
 * Support for individual destinations e.g. `710!7`
-
-### 0.3.2
-* Support dot-separated parameter ids like `20200.0`, `20200.1`. `.0` is omitted from object view as it is also omitted in the bsb_lan response.
-
-### 0.3.1
-* Code Quality Improvements
-
-### 0.3.0
-* Add support for BSB_LAN 2.x
-* BREAKING: Names of 24h Average values changed (e.g. Außentemperatur_(8700) => 24h Durchschnittswert. Außentemperatur_(20050))
-
-### 0.2.2
-* Replace invalid characters: https://github.com/ioBroker/ioBroker.js-controller/issues/198
-
-### 0.2.1
-* Fix write issue with new bsb_lan2 firmware
-
-### 0.2.0
-* Add 24h averages (needs BSB_LAN FW 1.1)
-
-### 0.1.2
-* Support INF interface for setting external room temperatures
-
-### 0.1.1
-* Support unit micro
-* Made robust against invalid or non existing IDs
-
-### 0.1.0
-* Support write access
-
-### 0.0.3
-* dynamically create states
-* IDs without whitespaces
-* add textarea for configuration
-
-### 0.0.1
-* (hacki11) initial release
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
